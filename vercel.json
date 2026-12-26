@@ -3,11 +3,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
+    { "source": "/api/:rest*", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi", "permanent": false },
+    { "source": "/sitemap-businesses.xml", "destination": "https://ianochi.vercel.app/", "permanent": false },
     { "source": "/negocio/:b", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi&b=:b", "permanent": false },
     { "source": "/place/:n", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi&n=:n", "permanent": false },
     { "source": "/reclamar/:rest*", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi&h=1", "permanent": false },
     { "source": "/", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi", "permanent": false },
-    { "source": "/:path((?!api/|assets/|admin(?:/|$)|menu/|privacidad(?:/|$)|terminos(?:/|$)|.*\\.[^/]+$).+)", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi", "permanent": false }
+    { "source": "/:path((?!api/|assets/|privacidad(?:/|$)|terminos(?:/|$)|.*\\.[^/]+$).+)", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/profile-claims/:slug/claim", "destination": "/api/account-dispatch?__claimPath=:slug/claim" },
@@ -96,12 +98,6 @@
     {
       "source": "/(.*)\\.(png|jpg|jpeg|webp|avif|svg|ico|woff2)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/news-notifications",
-      "schedule": "0 14 * * *"
     }
   ]
 }
