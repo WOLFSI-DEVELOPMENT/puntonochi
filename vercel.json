@@ -2,6 +2,13 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/negocio/:b", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi&b=:b", "permanent": false },
+    { "source": "/place/:n", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi&n=:n", "permanent": false },
+    { "source": "/reclamar/:rest*", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi&h=1", "permanent": false },
+    { "source": "/", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi", "permanent": false },
+    { "source": "/:path((?!api/|assets/|admin(?:/|$)|menu/|privacidad(?:/|$)|terminos(?:/|$)|.*\\.[^/]+$).+)", "destination": "https://ianochi.vercel.app/?utm_source=puntonochi", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/profile-claims/:slug/claim", "destination": "/api/account-dispatch?__claimPath=:slug/claim" },
     { "source": "/api/profile-claims/:slug", "destination": "/api/account-dispatch?__claimPath=:slug" },

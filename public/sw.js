@@ -1,75 +1,17 @@
-const CACHE_NAME = 'puntonochi-shell-v7';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-192.png', '/favicon.png'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(async (cache) => {
-        // Cache the entry JavaScript and CSS during installation so the next
-        // PWA launch can paint from disk without waiting for the network.
-        try {
-          const shell = await cache.match('/');
-          const html = await shell?.text();
-          if (!html) return;
-          const assets = [...html.matchAll(/(?:src|href)=["'](\/assets\/[^"']+\.(?:js|css))(?:\?[^"']*)?["']/g)]
-            .map((match) => match[1]);
-          await Promise.allSettled(assets.map((asset) => cache.add(asset)));
-        } catch {
-          // A failed optional pre-cache must not prevent the app from installing.
-        }
-      })
-      .then(() => self.skipWaiting())
-  );
-});
+// PuntoNochi now sends people to Nochi (see "redirects" in vercel.json). Versions 3 to 6 of this file opened a saved copy
+// of the app without asking the server, so this one deletes every saved copy and reloads the open windows.
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then(async (keys) => {
-        const oldShellCaches = keys.filter((key) => key.startsWith('puntonochi-shell-') && key !== CACHE_NAME);
-        await Promise.all(oldShellCaches.map((key) => caches.delete(key)));
-        return oldShellCaches.length > 0;
-      })
-      .then(() => self.clients.claim())
-      .then(async (isUpdate) => {
-        if (!isUpdate) return;
-        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        await Promise.all(windows.filter((client) => new URL(client.url).origin === self.location.origin).map((client) => client.navigate(client.url)));
-      })
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
-
-  if (request.mode === 'navigate') {
-    const networkUpdate = fetch(request).then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        return caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).then(() => response);
-      }
-      return response;
-    });
-    // Keep HTML and its hashed JavaScript chunks from different deployments from getting mixed.
-    // Use the saved shell only when the network is unavailable.
-    event.respondWith(networkUpdate.catch(() => caches.match('/')));
-    return;
-  }
-
-  if (url.pathname.startsWith('/assets/') || /\.(?:png|jpe?g|webp|svg|ico|woff2?)$/i.test(url.pathname)) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) => cache.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          void cache.put(request, copy);
-        }
-        return response;
-      })))
-    );
-  }
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith('puntonochi-shell-')).map((key) => caches.delete(key)));
+    await self.clients.claim();
+    const windows = await self.clients.matchAll({ type: 'window' });
+    await Promise.allSettled(windows
+      .filter((client) => !/^\/(admin|menu|privacidad|terminos)(\/|$)/.test(new URL(client.url).pathname))
+      .map((client) => client.navigate(client.url)));
+  })());
 });
 
 self.addEventListener('push', (event) => {
